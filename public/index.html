@@ -1,1 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora Bitcoin Faucet</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { background: #090b10; color: white; font-family: Arial, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+header { background: #151923; padding: 18px; text-align: center; color: #f5b942; font-size: 25px; font-weight: bold; border-bottom: 2px solid #f5b942; }
+.container { max-width: 650px; margin: 40px auto; padding: 20px; flex: 1; width: 100%; }
+.card { background: #171d29; border: 1px solid #333b4d; border-radius: 18px; padding: 28px 25px; text-align: center; }
+h1 { color: #f5b942; font-size: 2rem; margin-bottom: 10px; }
+.reward { font-size: 44px; color: #f5b942; font-weight: 800; background: #0e121b; display: inline-block; padding: 10px 35px; border-radius: 60px; margin: 15px 0; border: 1px solid #3d465a; }
+input { width: 100%; padding: 15px 18px; margin: 8px 0 18px; border-radius: 12px; border: 2px solid #2e384b; background: #0f141f; color: white; font-size: 1rem; }
+input:focus { outline: none; border-color: #f5b942; }
+button { background: #f5b942; color: #0a0c12; border: none; padding: 16px 35px; border-radius: 50px; font-size: 1.2rem; font-weight: 800; cursor: pointer; box-shadow: 0 8px 0 #b87d1a; width: 100%; text-transform: uppercase; }
+button:disabled { opacity: 0.6; pointer-events: none; filter: grayscale(0.3); }
+#message { min-height: 28px; margin: 18px 0 5px; font-weight: 600; color: #f5b942; }
+footer { text-align: center; color: #4f5a6e; padding: 25px; border-top: 1px solid #1e2532; background: #0b0e14; }
+</style>
+</head>
+<body>
+<header>₿ NEXORA BITCOIN FAUCET</header>
+<div class="container">
+  <div class="card">
+    <h1>Free Bitcoin Faucet</h1>
+    <p style="color:#aab3c5; margin:10px 0;">Claim your daily Bitcoin rewards!</p>
+    <div class="reward">10 SAT</div>
+    
+    <input type="text" id="username" placeholder="Enter Your Name" autocomplete="off">
+    <input type="email" id="faucetpay_email" placeholder="Enter FaucetPay Email" autocomplete="off" style="margin-top:-8px; margin-bottom:18px;">
+    
+    <button id="claimBtn" onclick="claimBitcoin()">CLAIM BITCOIN</button>
+    <p id="message"></p>
+  </div>
+</div>
+<footer>© 2026 Nexora Bitcoin Faucet</footer>
 
+<script>
+async function claimBitcoin() {
+    const username = document.getElementById("username").value;
+    const faucetpay_email = document.getElementById("faucetpay_email").value;
+    const msgEl = document.getElementById("message");
+    const btn = document.getElementById("claimBtn");
+
+    if(!username || !faucetpay_email) {
+        msgEl.innerText = "⚠️ Please enter Name and FaucetPay Email!";
+        return;
+    }
+
+    btn.disabled = true;
+    msgEl.innerText = "⏳ Processing...";
+
+    try {
+        // Backend server (Render) se baat kar rahe hain
+        const response = await fetch('/api/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, faucetpay_email })
+        });
+
+        const data = await response.json();
+
+        if(data.success) {
+            msgEl.innerText = "✅ " + data.message;
+        } else {
+            msgEl.innerText = "❌ " + data.error;
+        }
+    } catch (err) {
+        msgEl.innerText = "❌ Network Error! Try again.";
+    } finally {
+        btn.disabled = false;
+    }
+}
+</script>
+</body>
+</html>
